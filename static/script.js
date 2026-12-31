@@ -18,6 +18,8 @@
   const factThreshold = document.getElementById("factThreshold");
   const factResult = document.getElementById("factResult");
 
+  const reasonsList = document.getElementById("reasons");
+
   const apiDot = document.getElementById("apiDot");
   const apiStatusText = document.getElementById("apiStatusText");
 
@@ -118,6 +120,20 @@
     factProb.textContent = `${probabilityPct.toFixed(1)}%`;
     factThreshold.textContent = `${thresholdPct.toFixed(1)}%`;
     factResult.textContent = data.Result;
+
+    // Main reasons (SHAP values)
+    reasonsList.replaceChildren(
+      ...data.reasons.map((reason) => {
+        const item = document.createElement("li");
+        const name = document.createElement("span");
+        const effect = document.createElement("span");
+        name.textContent = reason.feature;
+        effect.textContent = reason.direction;
+        effect.className = reason.impact > 0 ? "reason-up" : "reason-down";
+        item.append(name, effect);
+        return item;
+      })
+    );
   }
 
   // ---------- Submit ----------
@@ -135,7 +151,6 @@
       loan_grade: document.getElementById("loan_grade").value,
       loan_amnt: parseFloat(amountInput.value),
       loan_int_rate: parseFloat(document.getElementById("loan_int_rate").value),
-      loan_percent_income: parseFloat(percentInput.value),
       cb_person_default_on_file: document.getElementById("cb_person_default_on_file").value,
       cb_person_cred_hist_length: parseInt(document.getElementById("cb_person_cred_hist_length").value, 10),
     };
@@ -149,14 +164,16 @@
 
       if (!res.ok) {
         const body = await res.json().catch(() => null);
-        const detail = body && body.detail ? JSON.stringify(body.detail) : `HTTP ${res.status}`;
+        const detail = body && Array.isArray(body.detail)
+          ? body.detail.map((d) => `${d.loc[d.loc.length - 1]}: ${d.msg}`).join("; ")
+          : `HTTP ${res.status}`;
         throw new Error(detail);
       }
 
       const data = await res.json();
       renderVerdict(data);
     } catch (err) {
-      showError(`Could not reach the ledger. ${err.message || "Check the service is running."}`);
+      showError(`Could not assess this application. ${err.message || "Check the service is running."}`);
     } finally {
       setLoading(false);
     }

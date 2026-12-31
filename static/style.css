@@ -518,3 +518,12 @@ button#submitBtn.loading .btn-label { opacity: 0.85; }
     text-align: left;
   }
 }
+
+/* ============================================================
+   Main reasons (SHAP)
+   ============================================================ */
+.reasons-title { margin: 20px 0 8px; font-size: 13px; font-weight: 600; color: var(--ink); }
+.reasons { margin: 0; padding: 0; list-style: none; font-size: 12.5px; color: var(--ink-dim); }
+.reasons li { display: flex; justify-content: space-between; gap: 16px; padding: 5px 0; }
+.reason-up { color: #e08478; }
+.reason-down { color: #7fb491; }
